@@ -17,7 +17,8 @@ pub async fn run() -> String {
     .await;
     let mut img = StillImage::from_preload(tm.get_preload("assets/pac-man.png").unwrap(), 40.0, 40.0, -10.0, 458.0, true, 1.0);
     let mut lbl_out = Label::new("", 50.0, 100.0, 30);
-    let lbl_settings_info = Label::new("Press E to close the shop", 50.0, 100.0, 30);
+    let mut lbl_settings_info = Label::new("Press E to close the shop", 50.0, 100.0, 30);
+    lbl_settings_info.with_colors(foreground, background)
     let mut money = 0;
 
     // Speed of movement in pixels per second
