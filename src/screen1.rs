@@ -1,0 +1,99 @@
+use macroquad::prelude::*;
+
+
+use crate::ui::grid::draw_grid;
+use crate::ui::label::Label;
+use crate::utils::collision::check_collision;
+use crate::ui::still_image::StillImage;
+use crate::utils::preload_image::TextureManager;
+
+pub async fn run() -> String {
+    let tm = TextureManager::new();
+    tm.preload_all(&["assets/pac-man.png", "assets/maze.png", "assets/pac-man-left.png", "assets/pac-man-down.png", "assets/pac-man-up.png", "assets/coin.png"]).await;
+    let mut img = StillImage::from_preload(tm.get_preload("assets/pac-man.png").unwrap(), 40.0, 40.0, -10.0, 458.0, true, 1.0);
+    let img2 = StillImage::from_preload(tm.get_preload("assets/maze.png").unwrap(), 1000.0, 1000.0, 0.0, 0.0, true, 1.0);
+    let coins: Vec<StillImage> = vec! [
+        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 200.0, 150.0, true, 1.0),
+        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 750.0, 150.0, true, 1.0),
+        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 200.0, 800.0, true, 1.0),
+        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 750.0, 800.0, true, 1.0),
+    ];
+    let mut lbl_out = Label::new("", 50.0, 100.0, 30);
+    let lbl_settings_info = Label::new("Press E to open the shop", 50.0, 100.0, 30);
+    let mut money = 0;
+
+    // Speed of movement in pixels per second
+    const MOVE_SPEED: f32 = 200.0;
+
+    loop {
+        clear_background(BLACK);
+        //draw_grid(50.0, BROWN);
+
+        // Direction to move in
+        let mut move_dir = vec2(0.0, 0.0);
+
+        // Keyboard input
+        if is_key_down(KeyCode::D) {
+            move_dir.x += 1.0;
+            img.set_preload(tm.get_preload("assets/pac-man.png").unwrap());
+        }
+        if is_key_down(KeyCode::A) {
+            move_dir.x -= 1.0;
+            img.set_preload(tm.get_preload("assets/pac-man-left.png").unwrap());
+        }
+        if is_key_down(KeyCode::S) {
+            move_dir.y += 1.0;
+            img.set_preload(tm.get_preload("assets/pac-man-down.png").unwrap());
+        }
+        if is_key_down(KeyCode::W) {
+            move_dir.y -= 1.0;
+            img.set_preload(tm.get_preload("assets/pac-man-up.png").unwrap());
+        }
+        if is_key_pressed(KeyCode::E) {
+            return "screen2".to_string();
+        }
+
+        // Normalize the movement to prevent faster diagonal movement
+        if move_dir.length() > 0.0 {
+            move_dir = move_dir.normalize();
+        }
+
+        // Apply movement based on frame time
+        let movement = move_dir * MOVE_SPEED * get_frame_time();
+
+        // Save old position in case of collision
+        let old_pos = img.pos();
+
+        // Move X first
+        if movement.x != 0.0 {
+            img.set_x(img.get_x() + movement.x);
+            if check_collision(&img, &img2, 1) {
+               img.set_x(old_pos.x); // Undo if collision happens
+            }
+            if img.get_x() >= 1000.0 {
+                img.set_x(-60.0);
+            }
+            else if img.get_x() <= -60.0 {
+                img.set_x(1000.0);
+            }
+        }
+
+        // Move Y next
+        if movement.y != 0.0 {
+            img.set_y(img.get_y() + movement.y);
+            if check_collision(&img, &img2, 1) {
+                img.set_y(old_pos.y); // Undo if collision happens
+            }
+        }
+        img2.draw();
+        for i in 0..coins.len() {
+            coins[i].draw();
+            if check_collision(&img, &coins[i], 1) {
+               money += 100;
+            }
+        }
+        img.draw();
+        next_frame().await;
+    }
+}
+
