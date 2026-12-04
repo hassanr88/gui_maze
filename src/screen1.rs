@@ -1,18 +1,25 @@
 use macroquad::prelude::*;
 
-
 use crate::ui::grid::draw_grid;
 use crate::ui::label::Label;
-use crate::utils::collision::check_collision;
 use crate::ui::still_image::StillImage;
+use crate::utils::collision::check_collision;
 use crate::utils::preload_image::TextureManager;
 
 pub async fn run() -> String {
     let tm = TextureManager::new();
-    tm.preload_all(&["assets/pac-man.png", "assets/maze.png", "assets/pac-man-left.png", "assets/pac-man-down.png", "assets/pac-man-up.png", "assets/coin.png"]).await;
+    tm.preload_all(&[
+        "assets/pac-man.png",
+        "assets/maze.png",
+        "assets/pac-man-left.png",
+        "assets/pac-man-down.png",
+        "assets/pac-man-up.png",
+        "assets/coin.png",
+    ])
+    .await;
     let mut img = StillImage::from_preload(tm.get_preload("assets/pac-man.png").unwrap(), 40.0, 40.0, -10.0, 458.0, true, 1.0);
     let img2 = StillImage::from_preload(tm.get_preload("assets/maze.png").unwrap(), 1000.0, 1000.0, 0.0, 0.0, true, 1.0);
-    let coins: Vec<StillImage> = vec! [
+    let mut coins: Vec<StillImage> = vec![
         StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 200.0, 150.0, true, 1.0),
         StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 750.0, 150.0, true, 1.0),
         StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 200.0, 800.0, true, 1.0),
@@ -68,12 +75,11 @@ pub async fn run() -> String {
         if movement.x != 0.0 {
             img.set_x(img.get_x() + movement.x);
             if check_collision(&img, &img2, 1) {
-               img.set_x(old_pos.x); // Undo if collision happens
+                img.set_x(old_pos.x); // Undo if collision happens
             }
             if img.get_x() >= 1000.0 {
                 img.set_x(-60.0);
-            }
-            else if img.get_x() <= -60.0 {
+            } else if img.get_x() <= -60.0 {
                 img.set_x(1000.0);
             }
         }
@@ -88,12 +94,17 @@ pub async fn run() -> String {
         img2.draw();
         for i in 0..coins.len() {
             coins[i].draw();
-            if check_collision(&img, &coins[i], 1) {
-               money += 100;
+            if check_collision(&img, &coins[i], 2) {
+                let target_x = 3000.0;
+                coins[i].set_x(target_x);
+                money += 100;
+                println!("{}", money);
+                if coins[i].get_x() == 3000.0 {
+                    coins[i].set_preload("assets");
+                }
             }
         }
         img.draw();
         next_frame().await;
     }
 }
-
