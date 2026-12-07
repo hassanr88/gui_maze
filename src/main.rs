@@ -9,6 +9,7 @@ mod utils;
 
 mod screen1;
 mod screen2;
+mod screen3;
 use macroquad::prelude::*;
 
 /// Set up window settings before the app runs
@@ -35,6 +36,7 @@ async fn main() {
             current_screen = match current_screen.as_str() {
                 "screen1" => screen1::run().await,
                 "screen2" => screen2::run().await,
+                "screen3" => screen3::run().await,
                 _ => break,
             };
             last_switch = get_time();
