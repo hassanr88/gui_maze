@@ -95,15 +95,24 @@ pub async fn run() -> String {
         for i in 0..coins.len() {
             coins[i].draw();
             if check_collision(&img, &coins[i], 2) {
-                let target_x = 3000.0;
-                coins[i].set_x(target_x);
+                let target_x = coins[i].get_x();
+                coins[i].set_x(target_x+3000.0);
                 money += 100;
                 println!("{}", money);
-                if coins[i].get_x() == 3000.0 {
-                    coins[i].set_preload("assets");
+                if coins[i].get_x() == target_x+3000.0 {
+                    let mut timer_variable = 10000.0;
+                    while timer_variable > 0.0 {
+                        timer_variable -= get_frame_time();
+                        println!("timerworks");
+                    }
+                    if timer_variable <=0.0 {
+                        let target_x2 = coins[i].get_x();
+                        coins[i].set_x(target_x2-3000.0);
+                    }
                 }
             }
         }
+        //fix the timer for the coins 
         img.draw();
         next_frame().await;
     }
