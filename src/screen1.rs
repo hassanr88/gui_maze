@@ -15,18 +15,33 @@ pub async fn run() -> String {
         "assets/pac-man-down.png",
         "assets/pac-man-up.png",
         "assets/coin.png",
+        "assets/pink_ghost.png",
+        "assets/red_ghost.png",
+        "assets/blue_ghost.png",
+        "assets/orange_ghost.png",
     ])
     .await;
     let mut img = StillImage::from_preload(tm.get_preload("assets/pac-man.png").unwrap(), 40.0, 40.0, -10.0, 458.0, true, 1.0);
     let img2 = StillImage::from_preload(tm.get_preload("assets/maze.png").unwrap(), 1000.0, 1000.0, 0.0, 0.0, true, 1.0);
+    let mut coins_gone = 0;
     let mut coins: Vec<StillImage> = vec![
         StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 200.0, 150.0, true, 1.0),
         StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 750.0, 150.0, true, 1.0),
         StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 200.0, 800.0, true, 1.0),
         StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 750.0, 800.0, true, 1.0),
+        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 325.0, 570.0, true, 1.0),
+        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 325.0, 375.0, true, 1.0),
+        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 635.0, 570.0, true, 1.0),
+        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 635.0, 375.0, true, 1.0),
     ];
-    let mut lbl_out = Label::new("", 50.0, 100.0, 30);
-    let lbl_settings_info = Label::new("Press E to open the shop", 50.0, 100.0, 30);
+    let mut enemies: Vec<StillImage> = vec! [
+        StillImage::from_preload(tm.get_preload("assets/orange_ghost.png").unwrap(), 50.0, 50.0, 400.0, 450.0, true, 1.0),
+        StillImage::from_preload(tm.get_preload("assets/blue_ghost.png").unwrap(), 50.0, 50.0, 450.0, 450.0, true, 1.0),
+        StillImage::from_preload(tm.get_preload("assets/red_ghost.png").unwrap(), 50.0, 50.0, 500.0, 450.0, true, 1.0),
+        StillImage::from_preload(tm.get_preload("assets/pink_ghost.png").unwrap(), 50.0, 50.0, 550.0, 450.0, true, 1.0),
+    ];
+    let mut lbl_settings_info = Label::new("Press E to open the shop", 50.0, 1050.0, 30);
+    lbl_settings_info.with_colors(WHITE, Some(DARKGRAY));
     let mut money = 0;
 
     // Speed of movement in pixels per second
@@ -34,7 +49,7 @@ pub async fn run() -> String {
 
     loop {
         clear_background(BLACK);
-        //draw_grid(50.0, BROWN);
+        draw_grid(50.0, BROWN);
 
         // Direction to move in
         let mut move_dir = vec2(0.0, 0.0);
@@ -96,23 +111,23 @@ pub async fn run() -> String {
             coins[i].draw();
             if check_collision(&img, &coins[i], 2) {
                 let target_x = coins[i].get_x();
-                coins[i].set_x(target_x+3000.0);
+                coins[i].set_x(target_x + 3000.0);
                 money += 100;
                 println!("{}", money);
-                if coins[i].get_x() == target_x+3000.0 {
-                    let mut timer_variable = 10000.0;
-                    while timer_variable > 0.0 {
-                        timer_variable -= get_frame_time();
-                        println!("timerworks");
-                    }
-                    if timer_variable <=0.0 {
+                coins_gone+=1;
+                if coins_gone >= 8 {
+                    for i in 0..8 {
                         let target_x2 = coins[i].get_x();
-                        coins[i].set_x(target_x2-3000.0);
+                        coins[i].set_x(target_x2 - 3000.0);
                     }
+                    coins_gone = 0;
                 }
             }
         }
-        //fix the timer for the coins 
+        for i in 0..enemies.len() {
+            enemies[i].draw();
+        }
+        lbl_settings_info.draw();
         img.draw();
         next_frame().await;
     }
