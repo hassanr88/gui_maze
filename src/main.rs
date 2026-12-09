@@ -28,14 +28,14 @@ fn window_conf() -> Conf {
 
 #[macroquad::main(window_conf)]
 async fn main() {
-    let mut current_screen = "screen1".to_string();
+    let mut current_screen = "screen3".to_string();
     let mut last_switch = get_time() - 0.02;
-
+    let mut money = 0;
     loop {
         if get_time() - last_switch > 0.01 {
             current_screen = match current_screen.as_str() {
-                "screen1" => screen1::run().await,
-                "screen2" => screen2::run().await,
+                "screen1" => screen1::run(money).await,
+                "screen2" => screen2::run(money).await,
                 "screen3" => screen3::run().await,
                 _ => break,
             };

@@ -6,7 +6,7 @@ use crate::ui::still_image::StillImage;
 use crate::utils::collision::check_collision;
 use crate::utils::preload_image::TextureManager;
 
-pub async fn run() -> String {
+pub async fn run(mut money: i32) -> String {
     let tm = TextureManager::new();
     tm.preload_all(&[
         "assets/pac-man.png",
@@ -42,7 +42,6 @@ pub async fn run() -> String {
     ];
     let mut lbl_settings_info = Label::new("Press E to open the shop", 50.0, 1050.0, 30);
     lbl_settings_info.with_colors(WHITE, Some(DARKGRAY));
-    let mut money = 0;
 
     // Speed of movement in pixels per second
     const MOVE_SPEED: f32 = 200.0;
@@ -113,7 +112,6 @@ pub async fn run() -> String {
                 let target_x = coins[i].get_x();
                 coins[i].set_x(target_x + 3000.0);
                 money += 100;
-                println!("{}", money);
                 coins_gone+=1;
                 if coins_gone >= 8 {
                     for i in 0..8 {
