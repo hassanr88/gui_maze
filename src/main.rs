@@ -33,10 +33,10 @@ async fn main() {
     let mut money = 0;
     loop {
         if get_time() - last_switch > 0.01 {
-            current_screen = match current_screen.as_str() {
+            (current_screen, money) = match current_screen.as_str() {
                 "screen1" => screen1::run(money).await,
                 "screen2" => screen2::run(money).await,
-                "screen3" => screen3::run().await,
+                "screen3" => screen3::run(money).await,
                 _ => break,
             };
             last_switch = get_time();

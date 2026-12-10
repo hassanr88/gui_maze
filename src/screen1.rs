@@ -6,7 +6,7 @@ use crate::ui::still_image::StillImage;
 use crate::utils::collision::check_collision;
 use crate::utils::preload_image::TextureManager;
 
-pub async fn run(mut money: i32) -> String {
+pub async fn run(mut money: i32) -> (String, i32) {
     let tm = TextureManager::new();
     tm.preload_all(&[
         "assets/pac-man.png",
@@ -71,7 +71,7 @@ pub async fn run(mut money: i32) -> String {
             img.set_preload(tm.get_preload("assets/pac-man-up.png").unwrap());
         }
         if is_key_pressed(KeyCode::E) {
-            return "screen2".to_string();
+            return ("screen2".to_string(), money);
         }
 
         // Normalize the movement to prevent faster diagonal movement

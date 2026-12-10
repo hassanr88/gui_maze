@@ -14,3 +14,4 @@ pub mod grid;
 pub mod still_image;
 pub mod grid;
 pub mod label;
+pub mod text_button;
