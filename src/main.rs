@@ -16,8 +16,8 @@ use macroquad::prelude::*;
 fn window_conf() -> Conf {
     Conf {
         window_title: "PACMAN!".to_string(),
-        window_width: 1000,
-        window_height: 1100,
+        window_width: 1500,
+        window_height: 1250,
         fullscreen: false,
         high_dpi: true,
         window_resizable: true,
