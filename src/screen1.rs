@@ -7,26 +7,22 @@ use crate::utils::collision::check_collision;
 use crate::utils::preload_image::TextureManager;
 use miniquad::date;
 
-fn chase(enemies: &mut Vec<StillImage>, speed: f32, player: &StillImage) {
-    let smooth_movement = get_frame_time();
-
-    for enemy in enemies.iter_mut() { // .iter_mut() basically iterates through it just like .iter() but it works for mutable references 
+fn chase(enemy: &mut StillImage, speed: f32, player: &StillImage) {
 
         // move horizontally towards le player
         if enemy.get_x() < player.get_x() {
-            enemy.set_x(enemy.get_x() + speed * smooth_movement);
+            enemy.set_x(enemy.get_x() + speed * get_frame_time());
         } else if enemy.get_x() > player.get_x() {
-            enemy.set_x(enemy.get_x() - speed * smooth_movement);
+            enemy.set_x(enemy.get_x() - speed * get_frame_time());
         }
 
         //move vertically towards the player
         if enemy.get_y() < player.get_y() {
-            enemy.set_y(enemy.get_y() + speed * smooth_movement);
+            enemy.set_y(enemy.get_y() + speed * get_frame_time());
         } else if enemy.get_y() > player.get_y() {
-            enemy.set_y(enemy.get_y() - speed * smooth_movement);
+            enemy.set_y(enemy.get_y() - speed * get_frame_time());
         }
     }
-}
 
 
 
@@ -58,12 +54,7 @@ pub async fn run(mut money: i32) -> (String, i32) {
         StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 1135.0, 200.0, true, 1.0),
         StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 1135.0, 1000.0, true, 1.0),
     ];
-    let mut enemies: Vec<StillImage> = vec! [
-        StillImage::from_preload(tm.get_preload("assets/orange_ghost.png").unwrap(), 50.0, 50.0, 400.0, 450.0, true, 1.0),
-        StillImage::from_preload(tm.get_preload("assets/blue_ghost.png").unwrap(), 50.0, 50.0, 450.0, 450.0, true, 1.0),
-        StillImage::from_preload(tm.get_preload("assets/red_ghost.png").unwrap(), 50.0, 50.0, 500.0, 450.0, true, 1.0),
-        StillImage::from_preload(tm.get_preload("assets/pink_ghost.png").unwrap(), 50.0, 50.0, 550.0, 450.0, true, 1.0),
-    ];
+    let mut enemy = StillImage::from_preload(tm.get_preload("assets/orange_ghost.png").unwrap(), 100.0, 100.0, 400.0, 450.0, true, 1.0);
     let mut lbl_settings_info = Label::new("Press E to open the shop", 50.0, 1250.0, 30);
     lbl_settings_info.with_colors(WHITE, Some(DARKGRAY));
 
@@ -73,7 +64,7 @@ pub async fn run(mut money: i32) -> (String, i32) {
     loop {
         clear_background(BLACK);
         draw_grid(50.0, BROWN);
-        chase(&mut enemies, 120.0, &img);
+        chase(&mut enemy, 110.0, &img);
 
         // Direction to move in
         let mut move_dir = vec2(0.0, 0.0);
@@ -147,9 +138,7 @@ pub async fn run(mut money: i32) -> (String, i32) {
                 }
             }
         }
-        for i in 0..enemies.len() {
-            enemies[i].draw();
-        }
+        enemy.draw();
         lbl_settings_info.draw();
         img.draw();
         next_frame().await;
