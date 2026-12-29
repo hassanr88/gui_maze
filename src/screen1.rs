@@ -1,32 +1,63 @@
-use macroquad::prelude::*;
-
-use crate::ui::grid::draw_grid;
 use crate::ui::label::Label;
+use crate::ui::messagebox::MessageBox;
 use crate::ui::still_image::StillImage;
 use crate::utils::collision::check_collision;
 use crate::utils::preload_image::TextureManager;
+use macroquad::prelude::*;
 use miniquad::date;
 
 fn chase(enemy: &mut StillImage, speed: f32, player: &StillImage) {
-
-        // move horizontally towards le player
-        if enemy.get_x() < player.get_x() {
-            enemy.set_x(enemy.get_x() + speed * get_frame_time());
-        } else if enemy.get_x() > player.get_x() {
-            enemy.set_x(enemy.get_x() - speed * get_frame_time());
-        }
-
-        //move vertically towards the player
-        if enemy.get_y() < player.get_y() {
-            enemy.set_y(enemy.get_y() + speed * get_frame_time());
-        } else if enemy.get_y() > player.get_y() {
-            enemy.set_y(enemy.get_y() - speed * get_frame_time());
-        }
+    // move horizontally towards le player
+    if enemy.get_x() < player.get_x() {
+        enemy.set_x(enemy.get_x() + speed * get_frame_time());
+    } else if enemy.get_x() > player.get_x() {
+        enemy.set_x(enemy.get_x() - speed * get_frame_time());
     }
 
+    //move vertically towards the player
+    if enemy.get_y() < player.get_y() {
+        enemy.set_y(enemy.get_y() + speed * get_frame_time());
+    } else if enemy.get_y() > player.get_y() {
+        enemy.set_y(enemy.get_y() - speed * get_frame_time());
+    }
+}
 
+fn random_move(ghost: &mut StillImage, speed: f32, target_x: &mut f32, target_y: &mut f32) {
+    //moves ghost to the x spot
+    if ghost.get_x() < *target_x {
+        ghost.set_x(ghost.get_x() + speed * get_frame_time());
+    } else if ghost.get_x() > *target_x {
+        ghost.set_x(ghost.get_x() - speed * get_frame_time());
+    }
+    //moves ghost to the y spot
+    if ghost.get_y() < *target_y {
+        ghost.set_y(ghost.get_y() + speed * get_frame_time());
+    } else if ghost.get_y() > *target_y {
+        ghost.set_y(ghost.get_y() - speed * get_frame_time());
+    }
 
-pub async fn run(mut money: i32) -> (String, i32) {
+    //picks a new spot for the ghost to go to
+    if (ghost.get_x() - *target_x).abs() < 5.0 && (ghost.get_y() - *target_y).abs() < 5.0 {
+        *target_x = rand::gen_range(0.0, 860.0);
+        *target_y = rand::gen_range(0.0, 860.0);
+    }
+
+    // Keep the ghost inside the screen
+    if ghost.get_x() < 0.0 {
+        ghost.set_x(0.0);
+    }
+    if ghost.get_x() > 860.0 {
+        ghost.set_x(860.0);
+    }
+    if ghost.get_y() < 0.0 {
+        ghost.set_y(0.0);
+    }
+    if ghost.get_y() > 860.0 {
+        ghost.set_y(860.0);
+    }
+}
+
+pub async fn run(mut money: i32, mut best_time: i32) -> (i32, i32) {
     let tm = TextureManager::new();
     tm.preload_all(&[
         "assets/pac-man.png",
@@ -41,30 +72,90 @@ pub async fn run(mut money: i32) -> (String, i32) {
         "assets/orange_ghost.png",
     ])
     .await;
-    let mut img = StillImage::from_preload(tm.get_preload("assets/pac-man.png").unwrap(), 40.0, 40.0, -10.0, 568.0, true, 1.0);
-    let img2 = StillImage::from_preload(tm.get_preload("assets/maze.png").unwrap(), 1500.0, 1200.0, 0.0, 0.0, true, 1.0);
+    let mut img = StillImage::from_preload(tm.get_preload("assets/pac-man.png").unwrap(), 30.0, 30.0, 0.0, 416.0, true, 1.0);
+    let img2 = StillImage::from_preload(tm.get_preload("assets/maze.png").unwrap(), 900.0, 900.0, 0.0, 0.0, true, 1.0);
     let mut coins_gone = 0;
+    let mut target_coin = 0;
     let mut coins: Vec<StillImage> = vec![
-        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 500.0, 450.0, true, 1.0),
-        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 500.0, 700.0, true, 1.0),
-        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 950.0, 450.0, true, 1.0),
-        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 950.0, 700.0, true, 1.0),
-        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 325.0, 200.0, true, 1.0),
-        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 325.0, 1000.0, true, 1.0),
-        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 1135.0, 200.0, true, 1.0),
-        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 1135.0, 1000.0, true, 1.0),
+        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 671.0, 163.0, true, 1.0),
+        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 478.0, 50.0, true, 1.0),
+        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 382.0, 332.0, true, 1.0),
+        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 28.0, 163.0, true, 1.0),
+        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 189.0, 585.0, true, 1.0),
+        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 382.0, 838.0, true, 1.0),
+        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 575.0, 500.0, true, 1.0),
+        StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 832.0, 585.0, true, 1.0),
     ];
-    let mut enemy = StillImage::from_preload(tm.get_preload("assets/orange_ghost.png").unwrap(), 100.0, 100.0, 400.0, 450.0, true, 1.0);
-    let mut lbl_settings_info = Label::new("Press E to open the shop", 50.0, 1250.0, 30);
-    lbl_settings_info.with_colors(WHITE, Some(DARKGRAY));
+    rand::srand(date::now() as u64);
+    let mut pink_target_x = rand::gen_range(0.0, 860.0);
+    let mut pink_target_y = rand::gen_range(0.0, 860.0);
+    let blue_detection_radius = 200.0;
+    let mut blue_target_x = rand::gen_range(0.0, 860.0);
+    let mut blue_target_y = rand::gen_range(0.0, 860.0);
+    let mut red_ghost = StillImage::from_preload(tm.get_preload("assets/red_ghost.png").unwrap(), 40.0, 40.0, 382.0, 332.0, true, 1.0);
+    let mut orange_ghost = StillImage::from_preload(tm.get_preload("assets/orange_ghost.png").unwrap(), 40.0, 40.0, 671.0, 416.0, true, 1.0);
+    let mut pink_ghost = StillImage::from_preload(tm.get_preload("assets/pink_ghost.png").unwrap(), 40.0, 40.0, 189.0, 163.0, true, 1.0);
+    let mut blue_ghost = StillImage::from_preload(tm.get_preload("assets/blue_ghost.png").unwrap(), 40.0, 40.0, 575.0, 500.0, true, 1.0);
+    let text_font = load_ttf_font("assets/emulogic.ttf").await.unwrap();
+    let mut lbl_stats = Label::new("", 10.0, 19.0, 12);
+    lbl_stats.with_font(text_font.clone());
+    lbl_stats.with_colors(WHITE, None);
 
-    // Speed of movement in pixels per second
-    const MOVE_SPEED: f32 = 200.0;
+    let mut survival_timer = 0.0_f32;
+    let mut seconds_survived = 0;
+    let mut ghost_speed = 90.0;
+    let mut stamina = 5.0_f32;
+    let mut out_of_stamina = false;
+    let mut small_size = false;
+    let mut double_points = false;
+    let mut lives = 1;
+    let mut protection_timer = 0.0_f32;
 
+    // Start timing after all the pictures have loaded.
+    next_frame().await;
     loop {
         clear_background(BLACK);
-        draw_grid(50.0, BROWN);
-        chase(&mut enemy, 110.0, &img);
+
+        // Wait here until the player leaves the shop.
+        if is_key_pressed(KeyCode::E) {
+            crate::screen2::run(&mut money, &mut small_size, &mut double_points, &mut lives).await;
+            if small_size {
+                img.set_zoom(0.7);
+            }
+            next_frame().await;
+            continue;
+        }
+
+        survival_timer += get_frame_time();
+        while survival_timer >= 1.0 {
+            survival_timer -= 1.0;
+            seconds_survived += 1;
+            if seconds_survived > best_time {
+                best_time = seconds_survived;
+            }
+            // Every 15 seconds the ghosts get a little faster.
+            if seconds_survived % 15 == 0 && ghost_speed < 180.0 {
+                ghost_speed += 10.0;
+            }
+        }
+
+        chase(&mut red_ghost, ghost_speed, &img);
+        let player_distance = blue_ghost.pos().distance(img.pos()); //.pos() gets the position 
+        if player_distance <= blue_detection_radius {
+            chase(&mut blue_ghost, ghost_speed, &img);
+        } else {
+            random_move(&mut blue_ghost, ghost_speed, &mut blue_target_x, &mut blue_target_y);
+        }
+        random_move(&mut pink_ghost, ghost_speed, &mut pink_target_x, &mut pink_target_y);
+        //Skip coins the player picked up or the ghost already reached.
+        if coins[target_coin].get_x() > 900.0 || check_collision(&orange_ghost, &coins[target_coin], 2) {
+            target_coin += 1;
+            if target_coin == coins.len() {
+                target_coin = 0;
+            }
+        } else {
+            chase(&mut orange_ghost, ghost_speed, &coins[target_coin]);
+        }
 
         // Direction to move in
         let mut move_dir = vec2(0.0, 0.0);
@@ -86,17 +177,32 @@ pub async fn run(mut money: i32) -> (String, i32) {
             move_dir.y -= 1.0;
             img.set_preload(tm.get_preload("assets/pac-man-up.png").unwrap());
         }
-        if is_key_pressed(KeyCode::E) {
-            return ("screen2".to_string(), money);
-        }
 
         // Normalize the movement to prevent faster diagonal movement
         if move_dir.length() > 0.0 {
             move_dir = move_dir.normalize();
         }
 
-        // Apply movement based on frame time
-        let movement = move_dir * MOVE_SPEED * get_frame_time();
+        //hold Shift while moving to sprint. Release it to recharge.
+        let mut player_speed = 200.0;
+        let shift_pressed = is_key_down(KeyCode::LeftShift) || is_key_down(KeyCode::RightShift);
+        if !shift_pressed {
+            out_of_stamina = false;
+        }
+        if shift_pressed && move_dir.length() > 0.0 && !out_of_stamina {
+            player_speed = 320.0;
+            stamina -= get_frame_time();
+            if stamina <= 0.0 {
+                stamina = 0.0;
+                out_of_stamina = true;
+            }
+        } else {
+            stamina += get_frame_time();
+            if stamina > 5.0 {
+                stamina = 5.0;
+            }
+        }
+        let movement = move_dir * player_speed * get_frame_time().min(0.05);
 
         // Save old position in case of collision
         let old_pos = img.pos();
@@ -107,10 +213,12 @@ pub async fn run(mut money: i32) -> (String, i32) {
             if check_collision(&img, &img2, 1) {
                 img.set_x(old_pos.x); // Undo if collision happens
             }
-            if img.get_x() >= 1500.0 {
-                img.set_x(-60.0);
-            } else if img.get_x() <= -60.0 {
-                img.set_x(1500.0);
+
+            let right_edge = 900.0 - img.size().x;
+            if movement.x > 0.0 && img.get_x() >= right_edge {
+                img.set_x(0.0);
+            } else if movement.x < 0.0 && img.get_x() <= 0.0 {
+                img.set_x(right_edge);
             }
         }
 
@@ -127,8 +235,12 @@ pub async fn run(mut money: i32) -> (String, i32) {
             if check_collision(&img, &coins[i], 2) {
                 let target_x = coins[i].get_x();
                 coins[i].set_x(target_x + 3000.0);
-                money += 100;
-                coins_gone+=1;
+                if double_points {
+                    money += 200;
+                } else {
+                    money += 100;
+                }
+                coins_gone += 1;
                 if coins_gone >= 8 {
                     for i in 0..8 {
                         let target_x2 = coins[i].get_x();
@@ -138,9 +250,45 @@ pub async fn run(mut money: i32) -> (String, i32) {
                 }
             }
         }
-        enemy.draw();
-        lbl_settings_info.draw();
+        red_ghost.draw();
+        orange_ghost.draw();
+        pink_ghost.draw();
+        blue_ghost.draw();
         img.draw();
+
+        lbl_stats.set_text(format!("TIME {}S   BEST {}S   COINS {}   LIVES {}   E SHOP", seconds_survived, best_time, money, lives));
+        lbl_stats.draw();
+        draw_rectangle(700.0, 8.0, 180.0, 11.0, DARKGRAY);
+        draw_rectangle(700.0, 8.0, stamina * 36.0, 11.0, SKYBLUE);
+
+        // Give the player time to escape after losing a life.
+        if protection_timer > 0.0 {
+            protection_timer -= get_frame_time();
+            let player_center = img.pos() + img.size() / 2.0;
+            draw_circle_lines(player_center.x, player_center.y, 23.0, 2.0, SKYBLUE);
+        } else if check_collision(&img, &red_ghost, 2)
+            || check_collision(&img, &orange_ghost, 2)
+            || check_collision(&img, &pink_ghost, 2)
+            || check_collision(&img, &blue_ghost, 2)
+        {
+            lives -= 1;
+            if lives > 0 {
+                protection_timer = 2.0;
+            } else {
+                let result = format!("SURVIVED {}S   BEST {}S", seconds_survived, best_time);
+                let mut game_over_box = MessageBox::info("GAME OVER!", result);
+                game_over_box.with_font_sizes(16.0, 12.0, 12.0);
+                game_over_box.with_font(text_font.clone());
+                game_over_box.show();
+                while game_over_box.is_visible() {
+                    clear_background(BLACK);
+                    game_over_box.draw();
+                    next_frame().await;
+                }
+                next_frame().await;
+                return (money, best_time);
+            }
+        }
         next_frame().await;
     }
 }

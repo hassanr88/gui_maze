@@ -16,10 +16,10 @@ use macroquad::prelude::*;
 fn window_conf() -> Conf {
     Conf {
         window_title: "PACMAN!".to_string(),
-        window_width: 1500,
-        window_height: 1250,
+        window_width: 900,
+        window_height: 900,
         fullscreen: false,
-        high_dpi: true,
+        high_dpi: false,
         window_resizable: true,
         sample_count: 4, // MSAA: makes shapes look smoother
         ..Default::default()
@@ -28,19 +28,11 @@ fn window_conf() -> Conf {
 
 #[macroquad::main(window_conf)]
 async fn main() {
-    let mut current_screen = "screen3".to_string();
-    let mut last_switch = get_time() - 0.02;
+    let mut best_time = 0;
     let mut money = 0;
+
     loop {
-        if get_time() - last_switch > 0.01 {
-            (current_screen, money) = match current_screen.as_str() {
-                "screen1" => screen1::run(money).await,
-                "screen2" => screen2::run(money).await,
-                "screen3" => screen3::run(money).await,
-                _ => break,
-            };
-            last_switch = get_time();
-        }
-        next_frame().await;
+        screen3::run(best_time).await;
+        (money, best_time) = screen1::run(money, best_time).await;
     }
 }
