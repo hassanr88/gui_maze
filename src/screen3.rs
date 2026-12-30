@@ -1,25 +1,23 @@
-use macroquad::prelude::*;
 use crate::ui::label::Label;
 use crate::ui::still_image::StillImage;
-
-// Centre the text on the 900 pixel screen.
-pub fn centered_label(text: &str, y: f32, size: u16, color: Color, font: &Font) -> Label {
-    let text_width = measure_text(text, Some(font), size, 1.0).width;
-    let mut label = Label::new(text, 450.0 - text_width / 2.0, y, size);
-    label.with_colors(color, None);
-    label.with_font(font.clone());
-    label
-}
+use macroquad::prelude::*;
 
 pub async fn run(best_time: i32) {
     let title_font = load_ttf_font("assets/pacfont.ttf").await.unwrap();
     let text_font = load_ttf_font("assets/emulogic.ttf").await.unwrap();
+    let mut lbl_best = Label::new(format!("BEST TIME {} S", best_time), 330.0, 138.0, 17);
+    let mut lbl_title = Label::new("PACMAN", 150.0, 300.0, 112);
+    let mut lbl_start = Label::new("PRESS SPACE TO BEGIN", 240.0, 606.0, 22);
+    let mut lbl_controls = Label::new("WASD TO MOVE   SHIFT TO SPRINT   E TO SHOP", 150.0, 728.0, 15);
+    lbl_best.with_colors(GOLD, None);
+    lbl_title.with_colors(YELLOW, None);
+    lbl_start.with_colors(BLACK, None);
+    lbl_controls.with_colors(SKYBLUE, None);
 
-    let lbl_best = centered_label(&format!("BEST TIME  {} S", best_time), 138.0, 17, GOLD, &text_font);
-    let lbl_title = centered_label("PACMAN", 300.0, 112, YELLOW, &title_font);
-    let lbl_start = centered_label("PRESS SPACE TO BEGIN", 606.0, 22, BLACK, &text_font);
-    let lbl_controls = centered_label("WASD TO MOVE   SHIFT TO SPRINT   E TO SHOP", 728.0, 15, SKYBLUE, &text_font);
-
+    lbl_best.with_font(text_font.clone());
+    lbl_title.with_font(title_font.clone());
+    lbl_start.with_font(text_font.clone());
+    lbl_controls.with_font(text_font.clone());
     let red_ghost = StillImage::new("assets/red_ghost.png", 76.0, 76.0, 128.0, 397.0, true, 1.0).await;
     let pink_ghost = StillImage::new("assets/pink_ghost.png", 76.0, 76.0, 210.0, 397.0, true, 1.0).await;
     let blue_ghost = StillImage::new("assets/blue_ghost.png", 76.0, 76.0, 292.0, 397.0, true, 1.0).await;

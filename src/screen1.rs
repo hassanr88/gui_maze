@@ -111,18 +111,18 @@ pub async fn run(mut money: i32, mut best_time: i32) -> (i32, i32) {
     let mut lives = 1;
     let mut protection_timer = 0.0_f32;
 
-    // Start timing after all the pictures have loaded.
+    //Start timing after all the pictures have loaded or else the timer will start too early.
     next_frame().await;
     loop {
         clear_background(BLACK);
 
-        // Wait here until the player leaves the shop.
+        //wait here until the player leaves the shop.
         if is_key_pressed(KeyCode::E) {
-            crate::screen2::run(&mut money, &mut small_size, &mut double_points, &mut lives).await;
+            crate::screen2::run(&mut money, &mut small_size, &mut double_points, &mut lives).await; //opens the shop and lets it update these variables before returning to the maze.
             if small_size {
-                img.set_zoom(0.7);
+                img.set_zoom(0.7); // I wanted to try out the zoom stuff from the module 
             }
-            next_frame().await;
+            next_frame().await; // waits for the next frame
             continue;
         }
 
@@ -133,7 +133,7 @@ pub async fn run(mut money: i32, mut best_time: i32) -> (i32, i32) {
             if seconds_survived > best_time {
                 best_time = seconds_survived;
             }
-            // Every 15 seconds the ghosts get a little faster.
+            //every 15 seconds the ghosts get a little faster. 
             if seconds_survived % 15 == 0 && ghost_speed < 180.0 {
                 ghost_speed += 10.0;
             }
@@ -204,7 +204,7 @@ pub async fn run(mut money: i32, mut best_time: i32) -> (i32, i32) {
         }
         let movement = move_dir * player_speed * get_frame_time().min(0.05);
 
-        // Save old position in case of collision
+        //save old pos in case of collision
         let old_pos = img.pos();
 
         // Move X first
@@ -230,6 +230,7 @@ pub async fn run(mut money: i32, mut best_time: i32) -> (i32, i32) {
             }
         }
         img2.draw();
+        //when the player interacts with the coins, it removes them from the map by sending them 3000 pixels away. (Im lazy)
         for i in 0..coins.len() {
             coins[i].draw();
             if check_collision(&img, &coins[i], 2) {
@@ -258,10 +259,11 @@ pub async fn run(mut money: i32, mut best_time: i32) -> (i32, i32) {
 
         lbl_stats.set_text(format!("TIME {}S   BEST {}S   COINS {}   LIVES {}   E SHOP", seconds_survived, best_time, money, lives));
         lbl_stats.draw();
+        //it took so long to get this right
         draw_rectangle(700.0, 8.0, 180.0, 11.0, DARKGRAY);
         draw_rectangle(700.0, 8.0, stamina * 36.0, 11.0, SKYBLUE);
 
-        // Give the player time to escape after losing a life.
+        //give the player time to escape after losing a life with a protection barrier. Otherwise, take away a life. 
         if protection_timer > 0.0 {
             protection_timer -= get_frame_time();
             let player_center = img.pos() + img.size() / 2.0;

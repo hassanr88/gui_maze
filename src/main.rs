@@ -30,9 +30,10 @@ fn window_conf() -> Conf {
 async fn main() {
     let mut best_time = 0;
     let mut money = 0;
-
+    //instead of using the one from d2l I used this version ber
     loop {
-        screen3::run(best_time).await;
-        (money, best_time) = screen1::run(money, best_time).await;
+        screen3::run(best_time).await; //opens the starting menu and displays the best survival time and waits until space is pressed.
+        (money, best_time) = screen1::run(money, best_time).await; //opens the maze and updates the money and best time after the player dies.
+        //screen2 is opened inside screen1 to prevent the maze from resetting.
     }
 }

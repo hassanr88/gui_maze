@@ -1,14 +1,24 @@
-use macroquad::prelude::*;
-use crate::screen3::centered_label;
 use crate::ui::label::Label;
 use crate::ui::still_image::StillImage;
 use crate::ui::text_button::TextButton;
+use macroquad::prelude::*;
 
 pub async fn run(money: &mut i32, small_size: &mut bool, double_points: &mut bool, lives: &mut i32) {
     let text_font = load_ttf_font("assets/emulogic.ttf").await.unwrap();
-    let lbl_title = centered_label("POWER SHOP", 142.0, 40, YELLOW, &text_font);
-    let mut lbl_message = centered_label("UPGRADES LAST THIS ROUND", 730.0, 14, GOLD, &text_font);
-    let lbl_out = centered_label("PRESS ESC TO RETURN TO THE MAZE", 788.0, 15, SKYBLUE, &text_font);
+    let mut lbl_title = Label::new("POWER SHOP", 250.0, 142.0, 40);
+    let mut lbl_message = Label::new("UPGRADES LAST THIS ROUND", 282.0, 730.0, 14);
+    let mut lbl_out = Label::new("PRESS ESC TO RETURN TO THE MAZE", 217.0, 788.0, 15);
+    let mut lbl_balance = Label::new("", 270.0, 207.0, 20);
+
+    lbl_title.with_colors(YELLOW, None);
+    lbl_message.with_colors(GOLD, None);
+    lbl_out.with_colors(SKYBLUE, None);
+    lbl_balance.with_colors(GOLD, None);
+
+    lbl_title.with_font(text_font.clone());
+    lbl_message.with_font(text_font.clone());
+    lbl_out.with_font(text_font.clone());
+    lbl_balance.with_font(text_font.clone());
 
     let smaller_size = StillImage::new("assets/pac-man.png", 48.0, 48.0, 146.0, 296.0, true, 1.0).await;
     let double_coin = StillImage::new("assets/coin.png", 62.0, 62.0, 139.0, 439.0, true, 1.0).await;
@@ -24,6 +34,7 @@ pub async fn run(money: &mut i32, small_size: &mut bool, double_points: &mut boo
     lbl_small_size.with_colors(WHITE, None);
     lbl_double_points.with_colors(WHITE, None);
     lbl_extra_life.with_colors(WHITE, None);
+    //the .clone is just borrowing the text font.
     lbl_small_size.with_font(text_font.clone());
     lbl_double_points.with_font(text_font.clone());
     lbl_extra_life.with_font(text_font.clone());
@@ -40,12 +51,12 @@ pub async fn run(money: &mut i32, small_size: &mut bool, double_points: &mut boo
         draw_rectangle_lines(38.0, 48.0, 824.0, 804.0, 5.0, BLUE);
         draw_rectangle_lines(50.0, 60.0, 800.0, 780.0, 2.0, BLUE);
         lbl_title.draw();
-        let balance = format!("COINS {}   LIVES {}", money, lives);
-        centered_label(&balance, 207.0, 20, GOLD, &text_font).draw();
+        lbl_balance.set_text(format!("COINS {}   LIVES {}", money, lives));
+        lbl_balance.draw();
         lbl_message.draw();
-        for row_y in [260.0, 410.0, 560.0] {
-            draw_rectangle(90.0, row_y, 720.0, 120.0, Color::from_hex(0x111932));
-        }
+        draw_rectangle(90.0, 260.0, 720.0, 120.0, DARKBLUE);
+        draw_rectangle(90.0, 410.0, 720.0, 120.0, DARKBLUE);
+        draw_rectangle(90.0, 560.0, 720.0, 120.0, DARKBLUE);
         smaller_size.draw();
         double_coin.draw();
         extra_life.draw();
@@ -65,27 +76,33 @@ pub async fn run(money: &mut i32, small_size: &mut bool, double_points: &mut boo
             if *money >= 200 {
                 *money -= 200;
                 *small_size = true;
-                lbl_message = centered_label("SMALLER SIZE ACTIVE", 730.0, 14, GOLD, &text_font);
+                lbl_message.set_text("SMALLER SIZE ACTIVE");
+                lbl_message.set_position(317.0, 730.0);
             } else {
-                lbl_message = centered_label("NOT ENOUGH COINS", 730.0, 14, GOLD, &text_font);
+                lbl_message.set_text("NOT ENOUGH COINS");
+                lbl_message.set_position(338.0, 730.0);
             }
         }
         if btn_buy_double_points.click() && !*double_points {
             if *money >= 300 {
                 *money -= 300;
                 *double_points = true;
-                lbl_message = centered_label("EACH COIN IS NOW WORTH 200", 730.0, 14, GOLD, &text_font);
+                lbl_message.set_text("EACH COIN IS NOW WORTH 200");
+                lbl_message.set_position(275.0, 730.0);
             } else {
-                lbl_message = centered_label("NOT ENOUGH COINS", 730.0, 14, GOLD, &text_font);
+                lbl_message.set_text("NOT ENOUGH COINS");
+                lbl_message.set_position(338.0, 730.0);
             }
         }
         if btn_buy_extra_life.click() {
             if *money >= 400 {
                 *money -= 400;
                 *lives += 1;
-                lbl_message = centered_label("EXTRA LIFE ADDED", 730.0, 14, GOLD, &text_font);
+                lbl_message.set_text("EXTRA LIFE ADDED");
+                lbl_message.set_position(338.0, 730.0);
             } else {
-                lbl_message = centered_label("NOT ENOUGH COINS", 730.0, 14, GOLD, &text_font);
+                lbl_message.set_text("NOT ENOUGH COINS");
+                lbl_message.set_position(338.0, 730.0);
             }
         }
         next_frame().await;
