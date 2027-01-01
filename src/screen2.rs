@@ -3,7 +3,12 @@ use crate::ui::still_image::StillImage;
 use crate::ui::text_button::TextButton;
 use macroquad::prelude::*;
 
-pub async fn run(money: &mut i32, small_size: &mut bool, double_points: &mut bool, lives: &mut i32) {
+pub async fn run(stats: &mut [usize; 5], flags: &mut [bool; 3]) -> String {
+    let mut money = stats[0];
+    let mut lives = stats[2];
+    let mut small_size = flags[0];
+    let mut double_points = flags[1];
+
     let text_font = load_ttf_font("assets/emulogic.ttf").await.unwrap();
     let mut lbl_title = Label::new("POWER SHOP", 250.0, 142.0, 40);
     let mut lbl_message = Label::new("UPGRADES LAST THIS ROUND", 282.0, 730.0, 14);
@@ -45,7 +50,11 @@ pub async fn run(money: &mut i32, small_size: &mut bool, double_points: &mut boo
     loop {
         clear_background(BLACK);
         if is_key_pressed(KeyCode::Escape) {
-            return;
+            stats[0] = money;
+            stats[2] = lives;
+            flags[0] = small_size;
+            flags[1] = double_points;
+            return "screen1".to_string();
         }
 
         draw_rectangle_lines(38.0, 48.0, 824.0, 804.0, 5.0, BLUE);
@@ -65,17 +74,17 @@ pub async fn run(money: &mut i32, small_size: &mut bool, double_points: &mut boo
         lbl_extra_life.draw();
         lbl_out.draw();
 
-        if *small_size {
+        if small_size {
             btn_buy_small_size.set_text("OWNED");
         }
-        if *double_points {
+        if double_points {
             btn_buy_double_points.set_text("OWNED");
         }
 
-        if btn_buy_small_size.click() && !*small_size {
-            if *money >= 200 {
-                *money -= 200;
-                *small_size = true;
+        if btn_buy_small_size.click() && !small_size {
+            if money >= 200 {
+                money -= 200;
+                small_size = true;
                 lbl_message.set_text("SMALLER SIZE ACTIVE");
                 lbl_message.set_position(317.0, 730.0);
             } else {
@@ -83,10 +92,10 @@ pub async fn run(money: &mut i32, small_size: &mut bool, double_points: &mut boo
                 lbl_message.set_position(338.0, 730.0);
             }
         }
-        if btn_buy_double_points.click() && !*double_points {
-            if *money >= 300 {
-                *money -= 300;
-                *double_points = true;
+        if btn_buy_double_points.click() && !double_points {
+            if money >= 300 {
+                money -= 300;
+                double_points = true;
                 lbl_message.set_text("EACH COIN IS NOW WORTH 200");
                 lbl_message.set_position(275.0, 730.0);
             } else {
@@ -95,9 +104,9 @@ pub async fn run(money: &mut i32, small_size: &mut bool, double_points: &mut boo
             }
         }
         if btn_buy_extra_life.click() {
-            if *money >= 400 {
-                *money -= 400;
-                *lives += 1;
+            if money >= 400 {
+                money -= 400;
+                lives += 1;
                 lbl_message.set_text("EXTRA LIFE ADDED");
                 lbl_message.set_position(338.0, 730.0);
             } else {

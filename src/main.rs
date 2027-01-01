@@ -28,12 +28,48 @@ fn window_conf() -> Conf {
 
 #[macroquad::main(window_conf)]
 async fn main() {
-    let mut best_time = 0;
-    let mut money = 0;
-    //instead of using the one from d2l I used this version ber
+    rand::srand(miniquad::date::now() as u64);
+    let mut current_screen = "screen3".to_string();
+    let mut last_switch = get_time() - 0.02;
+
+    //money, best time, lives, seconds survived, orange ghost's target coin.
+    let mut stats = [0, 0, 1, 0, 0];
+    let mut positions = [vec2(0.0, 0.0); 7];
+    let mut coin_collected = [false; 8];
+    let mut player_image = "assets/pac-man.png".to_string();
+    //smaller size, double points, out of stamina.
+    let mut flags = [false; 3];
+    //survival timer, ghost speed, stamina, protection timer.
+    let mut round_values = [0.0, 90.0, 5.0, 0.0];
+
     loop {
-        screen3::run(best_time).await; //opens the starting menu and displays the best survival time and waits until space is pressed.
-        (money, best_time) = screen1::run(money, best_time).await; //opens the maze and updates the money and best time after the player dies.
-        //screen2 is opened inside screen1 to prevent the maze from resetting.
+        if get_time() - last_switch > 0.01 {
+            current_screen = match current_screen.as_str() {
+                "screen1" => screen1::run(
+                    &mut stats, &mut positions, &mut coin_collected,
+                    &mut player_image, &mut flags, &mut round_values
+                ).await,
+                "screen2" => screen2::run(&mut stats, &mut flags).await,
+                "screen3" => {
+                    stats = [stats[0], stats[1], 1, 0, 0];
+                    coin_collected = [false; 8];
+                    flags = [false; 3];
+                    round_values = [0.0, 90.0, 5.0, 0.0];
+                    player_image = "assets/pac-man.png".to_string();
+                    positions[0] = vec2(0.0, 416.0);
+                    positions[1] = vec2(382.0, 332.0);
+                    positions[2] = vec2(671.0, 416.0);
+                    positions[3] = vec2(189.0, 163.0);
+                    positions[4] = vec2(575.0, 500.0);
+                    //rand pos for blue and pink ghosts
+                    positions[5] = vec2(rand::gen_range(0.0, 860.0), rand::gen_range(0.0, 860.0));
+                    positions[6] = vec2(rand::gen_range(0.0, 860.0), rand::gen_range(0.0, 860.0));
+                    screen3::run(stats[1]).await
+                }
+                _ => break,
+            };
+            last_switch = get_time();
+        }
+        next_frame().await;
     }
 }

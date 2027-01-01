@@ -2,7 +2,7 @@ use crate::ui::label::Label;
 use crate::ui::still_image::StillImage;
 use macroquad::prelude::*;
 
-pub async fn run(best_time: i32) {
+pub async fn run(best_time: usize) -> String {
     let title_font = load_ttf_font("assets/pacfont.ttf").await.unwrap();
     let text_font = load_ttf_font("assets/emulogic.ttf").await.unwrap();
     let mut lbl_best = Label::new(format!("BEST TIME {} S", best_time), 330.0, 138.0, 17);
@@ -27,7 +27,7 @@ pub async fn run(best_time: i32) {
     loop {
         clear_background(BLACK);
         if is_key_pressed(KeyCode::Space) {
-            return;
+            return "screen1".to_string();
         }
 
         draw_rectangle_lines(38.0, 48.0, 824.0, 804.0, 5.0, BLUE);
