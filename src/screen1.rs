@@ -41,7 +41,7 @@ fn random_move(ghost: &mut StillImage, speed: f32, target_x: &mut f32, target_y:
         *target_y = rand::gen_range(0.0, 860.0);
     }
 
-    // Keep the ghost inside the screen
+    //keeps the ghost inside the screen
     if ghost.get_x() < 0.0 {
         ghost.set_x(0.0);
     }
@@ -102,7 +102,15 @@ pub async fn run(
         "assets/orange_ghost.png",
     ])
     .await;
-    let mut img = StillImage::from_preload(tm.get_preload(player_image).unwrap(), 30.0, 30.0, player_position.x, player_position.y, true, 1.0);
+    let mut img = StillImage::from_preload(
+        tm.get_preload(player_image).unwrap(),
+        30.0,
+        30.0,
+        player_position.x,
+        player_position.y,
+        true,
+        1.0,
+    );
     let img2 = StillImage::from_preload(tm.get_preload("assets/maze.png").unwrap(), 900.0, 900.0, 0.0, 0.0, true, 1.0);
     let mut coins: Vec<StillImage> = vec![
         StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 671.0, 163.0, true, 1.0),
@@ -114,7 +122,7 @@ pub async fn run(
         StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 575.0, 500.0, true, 1.0),
         StillImage::from_preload(tm.get_preload("assets/coin.png").unwrap(), 40.0, 40.0, 832.0, 585.0, true, 1.0),
     ];
-    // Hide the coins that were picked up before entering the shop.
+    //hide the coins that were picked up before entering the shop.
     for i in 0..coins.len() {
         if coin_collected[i] {
             coins_gone += 1;
@@ -123,10 +131,42 @@ pub async fn run(
         }
     }
     let blue_detection_radius = 200.0;
-    let mut red_ghost = StillImage::from_preload(tm.get_preload("assets/red_ghost.png").unwrap(), 40.0, 40.0, red_ghost_position.x, red_ghost_position.y, true, 1.0);
-    let mut orange_ghost = StillImage::from_preload(tm.get_preload("assets/orange_ghost.png").unwrap(), 40.0, 40.0, orange_ghost_position.x, orange_ghost_position.y, true, 1.0);
-    let mut pink_ghost = StillImage::from_preload(tm.get_preload("assets/pink_ghost.png").unwrap(), 40.0, 40.0, pink_ghost_position.x, pink_ghost_position.y, true, 1.0);
-    let mut blue_ghost = StillImage::from_preload(tm.get_preload("assets/blue_ghost.png").unwrap(), 40.0, 40.0, blue_ghost_position.x, blue_ghost_position.y, true, 1.0);
+    let mut red_ghost = StillImage::from_preload(
+        tm.get_preload("assets/red_ghost.png").unwrap(),
+        40.0,
+        40.0,
+        red_ghost_position.x,
+        red_ghost_position.y,
+        true,
+        1.0,
+    );
+    let mut orange_ghost = StillImage::from_preload(
+        tm.get_preload("assets/orange_ghost.png").unwrap(),
+        40.0,
+        40.0,
+        orange_ghost_position.x,
+        orange_ghost_position.y,
+        true,
+        1.0,
+    );
+    let mut pink_ghost = StillImage::from_preload(
+        tm.get_preload("assets/pink_ghost.png").unwrap(),
+        40.0,
+        40.0,
+        pink_ghost_position.x,
+        pink_ghost_position.y,
+        true,
+        1.0,
+    );
+    let mut blue_ghost = StillImage::from_preload(
+        tm.get_preload("assets/blue_ghost.png").unwrap(),
+        40.0,
+        40.0,
+        blue_ghost_position.x,
+        blue_ghost_position.y,
+        true,
+        1.0,
+    );
     let text_font = load_ttf_font("assets/emulogic.ttf").await.unwrap();
     let mut lbl_stats = Label::new("", 10.0, 19.0, 12);
     lbl_stats.with_font(text_font.clone());
@@ -164,14 +204,18 @@ pub async fn run(
             if seconds_survived > best_time {
                 best_time = seconds_survived;
             }
-            //every 15 seconds the ghosts get a little faster. 
+            //every 15 seconds the ghosts get a little faster.
             if seconds_survived % 15 == 0 && ghost_speed < 180.0 {
                 ghost_speed += 10.0;
             }
         }
 
         chase(&mut red_ghost, ghost_speed, &img);
-        let player_distance = blue_ghost.pos().distance(img.pos()); //.pos() gets the position 
+        //getting the distance using the pythag theorm 
+        let x_difference = blue_ghost.get_x() - img.get_x();
+        let y_difference = blue_ghost.get_y() - img.get_y();
+        let player_distance = (x_difference * x_difference + y_difference * y_difference).sqrt();
+        //checking the radius to then chase or else js move randomly. 
         if player_distance <= blue_detection_radius {
             chase(&mut blue_ghost, ghost_speed, &img);
         } else {
@@ -214,7 +258,7 @@ pub async fn run(
             move_dir = move_dir.normalize();
         }
 
-        //hold Shift while moving to sprint. Release it to recharge.
+        //hold shift while moving to sprint. release it to recharge.
         let mut player_speed = 200.0;
         let shift_pressed = is_key_down(KeyCode::LeftShift) || is_key_down(KeyCode::RightShift);
         if !shift_pressed {
@@ -290,13 +334,16 @@ pub async fn run(
         blue_ghost.draw();
         img.draw();
 
-        lbl_stats.set_text(format!("TIME {}S   BEST {}S   COINS {}   LIVES {}   E SHOP", seconds_survived, best_time, money, lives));
+        lbl_stats.set_text(format!(
+            "TIME {}S   BEST {}S   COINS {}   LIVES {}   E SHOP",
+            seconds_survived, best_time, money, lives
+        ));
         lbl_stats.draw();
         //it took so long to get this right
         draw_rectangle(700.0, 8.0, 180.0, 11.0, DARKGRAY);
         draw_rectangle(700.0, 8.0, stamina * 36.0, 11.0, SKYBLUE);
 
-        //give the player time to escape after losing a life with a protection barrier. Otherwise, take away a life. 
+        //give the player time to escape after losing a life with a protection barrier. Otherwise, take away a life.
         if protection_timer > 0.0 {
             protection_timer -= get_frame_time();
             let player_center = img.pos() + img.size() / 2.0;

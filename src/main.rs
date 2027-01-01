@@ -1,7 +1,9 @@
 /*
 By: Hassan Rana
 Date: 2026-12-02
-Program Details: Pacman game where you can strafe and juke the ghosts and its more fun. 
+Program Details: Pacman game where you can strafe and juke the ghosts and its more fun. There is a shop to purchase upgrades, coin to collect to gain money, and a survival timer. 
+Ghosts can phase through walls like they're meant to. 
+There is a best score timer, a start screen, a shop screen, and a game screen. 
 */
 
 mod ui;
@@ -33,8 +35,8 @@ async fn main() {
     let mut last_switch = get_time() - 0.02;
 
     //money, best time, lives, seconds survived, orange ghost's target coin.
-    let mut stats = [0, 0, 1, 0, 0];
-    let mut positions = [vec2(0.0, 0.0); 7];
+    let mut stats: [usize; 5] = [0, 0, 1, 0, 0];
+    let mut positions = [vec2(0.0, 0.0); 7]; // contains all positions + the pos of the blue and pink ghost random destinations.
     let mut coin_collected = [false; 8];
     let mut player_image = "assets/pac-man.png".to_string();
     //smaller size, double points, out of stamina.
@@ -50,7 +52,7 @@ async fn main() {
                     &mut player_image, &mut flags, &mut round_values
                 ).await,
                 "screen2" => screen2::run(&mut stats, &mut flags).await,
-                "screen3" => {
+                "screen3" => { // resets the game for the next round. resets all stats and positions
                     stats = [stats[0], stats[1], 1, 0, 0];
                     coin_collected = [false; 8];
                     flags = [false; 3];
