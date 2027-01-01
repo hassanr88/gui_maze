@@ -36,7 +36,8 @@ async fn main() {
 
     //money, best time, lives, seconds survived, orange ghost's target coin.
     let mut stats: [usize; 5] = [0, 0, 1, 0, 0];
-    let mut positions = [vec2(0.0, 0.0); 7]; // contains all positions + the pos of the blue and pink ghost random destinations.
+    let mut positions = [vec2(0.0, 0.0); 7]; // contains all positions + the pos of the blue and pink ghost random destinations. 
+    //I used .x and .y in the code instead of indexing because its easier to read.
     let mut coin_collected = [false; 8];
     let mut player_image = "assets/pac-man.png".to_string();
     //smaller size, double points, out of stamina.
